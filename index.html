@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVPN - Free VPN Service</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #4a6cf7;
+            --primary-dark: #3a56d4;
+            --secondary: #00c9a7;
+            --dark: #1a1a2e;
+            --darker: #16213e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--darker), var(--dark));
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            color: var(--primary);
+            font-size: 28px;
+        }
+        
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .menu {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .menu a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+        
+        .menu a:hover {
+            opacity: 1;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* VPN Connection Card */
+        .vpn-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .status-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        
+        .status-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+        
+        .status-circle.disconnected {
+            background: conic-gradient(var(--danger) 0%, var(--dark) 0%);
+            box-shadow: 0 0 30px rgba(220, 53, 69, 0.3);
+        }
+        
+        .status-circle.connecting {
+            background: conic-gradient(var(--warning) 50%, var(--dark) 50%);
+            box-shadow: 0 0 30px rgba(255, 193, 7, 0.3);
+            animation: pulse 1.5s infinite;
+        }
+        
+        .status-circle.connected {
+            background: conic-gradient(var(--success) 100%, var(--dark) 0%);
+            box-shadow: 0 0 30px rgba(40, 167, 69, 0.3);
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        
+        .status-circle::before {
+            content: '';
+            position: absolute;
+            width: 170px;
+            height: 170px;
+            background: var(--dark);
+            border-radius: 50%;
+            z-index: 1;
+        }
+        
+        .status-text {
+            z-index: 2;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .status-ip {
+            z-index: 2;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .connect-btn {
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 auto;
+        }
+        
+        .connect-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(74, 108, 247, 0.3);
+        }
+        
+        .connect-btn:active {
+            transform: translateY(0);
+        }
+        
+        .connect-btn.connected {
+            background: linear-gradient(to right, var(--danger), #c82333);
+        }
+        
+        /* Server List */
+        .server-list {
+            margin-top: 30px;
+        }
+        
+        .server-list h3 {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .servers {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .server-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        
+        .server-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .server-item.active {
+            background: rgba(74, 108, 247, 0.2);
+            border-color: var(--primary);
+        }
+        
+        .server-flag {
+            width: 30px;
+            height: 20px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .server-info h4 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .server-info p {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        
+        .server-ping {
+            margin-left: auto;
+            padding: 5px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        
+        .ping-good {
+            color: var(--success);
+        }
+        
+        .ping-medium {
+            color: var(--warning);
+        }
+        
+        .ping-bad {
+            color: var(--danger);
+        }
+        
+        /* Stats Sidebar */
+        .stats-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-card h3 {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+        }
+        
+        .data-usage {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .usage-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .usage-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 4px;
+            width: 65%;
+        }
+        
+        .connection-time {
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .features {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feature i {
+            color: var(--secondary);
+            width: 20px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            margin-left: auto;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--gray);
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--success);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+            opacity: 0.7;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: var(--dark);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .location-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        
+        .location-item {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+        
+        .location-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            margin-bottom: 20px;
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1001;
+            transform: translateX(150%);
+            transition: transform 0.5s;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>SecureVPN</h1>
+            </div>
+            <div class="menu">
+                <a href="#"><i class="fas fa-home"></i> Home</a>
+                <a href="#" id="locationsBtn"><i class="fas fa-globe"></i> Locations</a>
+                <a href="#"><i class="fas fa-chart-bar"></i> Statistics</a>
+                <a href="#"><i class="fas fa-cog"></i> Settings</a>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="main-section">
+                <div class="vpn-card">
+                    <div class="status-container">
+                        <div class="status-circle disconnected" id="statusCircle">
+                            <div class="status-text" id="statusText">Disconnected</div>
+                            <div class="status-ip" id="ipAddress">Your IP: 192.168.1.1</div>
+                        </div>
+                        <button class="connect-btn" id="connectBtn">
+                            <i class="fas fa-power-off"></i>
+                            <span>Connect VPN</span>
+                        </button>
+                    </div>
+                    
+                    <div class="server-list">
+                        <h3><i class="fas fa-server"></i> Recommended Servers</h3>
+                        <div class="servers" id="serverList">
+                            <!-- Servers will be loaded by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats-sidebar">
+                <div class="stat-card">
+                    <h3><i class="fas fa-chart-line"></i> Data Usage</h3>
+                    <div class="data-usage">
+                        <span>Used: 1.2 GB</span>
+                        <span>Limit: 2.0 GB</span>
+                    </div>
+                    <div class="usage-bar">
+                        <div class="usage-fill"></div>
+                    </div>
+                    <div style="text-align: center; font-size: 12px;">Daily free limit resets in 5h 23m</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3><i class="fas fa-clock"></i> Connection Time</h3>
+                    <div class="connection-time" id="connectionTime">00:00:00</div>
+                    <div style="text-align: center; font-size: 12px;">Today's total connection time</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3><i class="fas fa-shield-alt"></i> Security Features</h3>
+                    <div class="features">
+                        <div class="feature">
+                            <i class="fas fa-bolt"></i>
+                            <span>Kill Switch</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="killSwitch" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-lock"></i>
+                            <span>Auto-Protect</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="autoProtect">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-filter"></i>
+                            <span>Ad Blocker</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="adBlocker" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>SecureVPN &copy; 2023 | Your privacy is our priority | No-logs policy</p>
+            <p>This is a demo application. For real VPN protection, consider trusted VPN services.</p>
+        </footer>
+    </div>
+    
+    <!-- Locations Modal -->
+    <div class="modal" id="locationsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-globe"></i> Select Server Location</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <input type="text" class="search-box" placeholder="Search locations..." id="locationSearch">
+            <div class="location-list" id="locationList">
+                <!-- Locations will be loaded by JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText">Connected to United States</span>
+    </div>
+
+    <script>
+        // Application State
+        const appState = {
+            connected: false,
+            connecting: false,
+            selectedServer: 1, // Default to USA
+            connectionStartTime: null,
+            connectionTimer: null,
+            servers: [
+                { id: 1, name: "United States", code: "us", flag: "🇺🇸", ping: 28, users: 1240 },
+                { id: 2, name: "United Kingdom", code: "gb", flag: "🇬🇧", ping: 42, users: 890 },
+                { id: 3, name: "Germany", code: "de", flag: "🇩🇪", ping: 35, users: 1120 },
+                { id: 4, name: "Japan", code: "jp", flag: "🇯🇵", ping: 180, users: 540 },
+                { id: 5, name: "Singapore", code: "sg", flag: "🇸🇬", ping: 210, users: 670 },
+                { id: 6, name: "Canada", code: "ca", flag: "🇨🇦", ping: 45, users: 730 },
+                { id: 7, name: "Australia", code: "au", flag: "🇦🇺", ping: 320, users: 420 },
+                { id: 8, name: "Netherlands", code: "nl", flag: "🇳🇱", ping: 38, users: 950 }
+            ],
+            allLocations: [
+                { id: 1, name: "United States", code: "us", flag: "🇺🇸", ping: 28 },
+                { id: 2, name: "United Kingdom", code: "gb", flag: "🇬🇧", ping: 42 },
+                { id: 3, name: "Germany", code: "de", flag: "🇩🇪", ping: 35 },
+                { id: 4, name: "Japan", code: "jp", flag: "🇯🇵", ping: 180 },
+                { id: 5, name: "Singapore", code: "sg", flag: "🇸🇬", ping: 210 },
+                { id: 6, name: "Canada", code: "ca", flag: "🇨🇦", ping: 45 },
+                { id: 7, name: "Australia", code: "au", flag: "🇦🇺", ping: 320 },
+                { id: 8, name: "Netherlands", code: "nl", flag: "🇳🇱", ping: 38 },
+                { id: 9, name: "France", code: "fr", flag: "🇫🇷", ping: 40 },
+                { id: 10, name: "Sweden", code: "se", flag: "🇸🇪", ping: 50 },
+                { id: 11, name: "Switzerland", code: "ch", flag: "🇨🇭", ping: 55 },
+                { id: 12, name: "Brazil", code: "br", flag: "🇧🇷", ping: 190 }
+            ]
+        };
+
+        // DOM Elements
+        const connectBtn = document.getElementById('connectBtn');
+        const statusCircle = document.getElementById('statusCircle');
+        const statusText = document.getElementById('statusText');
+        const ipAddress = document.getElementById('ipAddress');
+        const serverList = document.getElementById('serverList');
+        const connectionTime = document.getElementById('connectionTime');
+        const locationsBtn = document.getElementById('locationsBtn');
+        const locationsModal = document.getElementById('locationsModal');
+        const closeModal = document.getElementById('closeModal');
+        const locationList = document.getElementById('locationList');
+        const locationSearch = document.getElementById('locationSearch');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+
+        // Initial IP Address
+        const originalIP = "192.168.1.1";
+        const vpnIPs = {
+            1: "104.18.25.97", // USA
+            2: "172.67.68.121", // UK
+            3: "104.16.123.96", // Germany
+            4: "104.26.11.97", // Japan
+            5: "104.18.26.97", // Singapore
+            6: "104.18.27.97", // Canada
+            7: "104.18.28.97", // Australia
+            8: "104.16.124.96"  // Netherlands
+        };
+
+        // Initialize the app
+        function init() {
+            renderServerList();
+            updateConnectionTimer();
+            setupEventListeners();
+            generateRandomPings();
+        }
+
+        // Render server list
+        function renderServerList() {
+            serverList.innerHTML = '';
+            appState.servers.forEach(server => {
+                const pingClass = server.ping < 50 ? 'ping-good' : 
+                                 server.ping < 150 ? 'ping-medium' : 'ping-bad';
+                
+                const serverItem = document.createElement('div');
+                serverItem.className = `server-item ${appState.selectedServer === server.id ? 'active' : ''}`;
+                serverItem.innerHTML = `
+                    <div class="server-flag">${server.flag}</div>
+                    <div class="server-info">
+                        <h4>${server.name}</h4>
+                        <p>${server.users.toLocaleString()} users online</p>
+                    </div>
+                    <div class="server-ping ${pingClass}">${server.ping} ms</div>
+                `;
+                
+                serverItem.addEventListener('click', () => selectServer(server.id));
+                serverList.appendChild(serverItem);
+            });
+        }
+
+        // Select server
+        function selectServer(serverId) {
+            appState.selectedServer = serverId;
+            renderServerList();
+            
+            // If connected, reconnect to new server
+            if (appState.connected) {
+                showNotification(`Switched to ${getServerName(serverId)}`);
+                updateIPAddress();
+            }
+        }
+
+        // Get server name by ID
+        function getServerName(serverId) {
+            const server = appState.servers.find(s => s.id === serverId);
+            return server ? server.name : "Unknown";
+        }
+
+        // Connect/Disconnect VPN
+        connectBtn.addEventListener('click', function() {
+            if (appState.connecting) return;
+            
+            if (appState.connected) {
+                disconnectVPN();
+            } else {
+                connectVPN();
+            }
+        });
+
+        // Connect to VPN
+        function connectVPN() {
+            appState.connecting = true;
+            statusCircle.className = 'status-circle connecting';
+            statusText.textContent = 'Connecting...';
+            connectBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Connecting...</span>';
+            connectBtn.disabled = true;
+            
+            // Simulate connection delay
+            setTimeout(() => {
+                appState.connecting = false;
+                appState.connected = true;
+                statusCircle.className = 'status-circle connected';
+                statusText.textContent = 'Connected';
+                connectBtn.innerHTML = '<i class="fas fa-power-off"></i><span>Disconnect VPN</span>';
+                connectBtn.className = 'connect-btn connected';
+                connectBtn.disabled = false;
+                
+                // Start connection timer
+                appState.connectionStartTime = new Date();
+                startConnectionTimer();
+                
+                // Update IP address
+                updateIPAddress();
+                
+                // Show notification
+                showNotification(`Connected to ${getServerName(appState.selectedServer)}`);
+            }, 1500);
+        }
+
+        // Disconnect VPN
+        function disconnectVPN() {
+            appState.connected = false;
+            statusCircle.className = 'status-circle disconnected';
+            statusText.textContent = 'Disconnected';
+            connectBtn.innerHTML = '<i class="fas fa-power-off"></i><span>Connect VPN</span>';
+            connectBtn.className = 'connect-btn';
+            
+            // Stop connection timer
+            stopConnectionTimer();
+            
+            // Reset IP address
+            ipAddress.textContent = `Your IP: ${originalIP}`;
+            
+            // Show notification
+            showNotification('VPN Disconnected');
+        }
+
+        // Update IP address based on selected server
+        function updateIPAddress() {
+            const vpnIP = vpnIPs[appState.selectedServer] || "104.18.25.97";
+            ipAddress.textContent = `Your IP: ${vpnIP} (${getServerName(appState.selectedServer)})`;
+        }
+
+        // Connection timer functions
+        function startConnectionTimer() {
+            stopConnectionTimer(); // Clear any existing timer
+            
+            appState.connectionTimer = setInterval(() => {
+                updateConnectionTimer();
+            }, 1000);
+        }
+
+        function stopConnectionTimer() {
+            if (appState.connectionTimer) {
+                clearInterval(appState.connectionTimer);
+                appState.connectionTimer = null;
+            }
+        }
+
+        function updateConnectionTimer() {
+            if (!appState.connectionStartTime) {
+                connectionTime.textContent = "00:00:00";
+                return;
+            }
+            
+            const now = new Date();
+            const diff = Math.floor((now - appState.connectionStartTime) / 1000);
+            
+            const hours = Math.floor(diff / 3600);
+            const minutes = Math.floor((diff % 3600) / 60);
+            const seconds = diff % 60;
+            
+            connectionTime.textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Show notification
+        function showNotification(message) {
+            notificationText.textContent = message;
+            notification.className = 'notification show';
+            
+            setTimeout(() => {
+                notification.className = 'notification';
+            }, 3000);
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Locations modal
+            locationsBtn.addEventListener('click', () => {
+                openLocationsModal();
+            });
+            
+            closeModal.addEventListener('click', () => {
+                locationsModal.style.display = 'none';
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === locationsModal) {
+                    locationsModal.style.display = 'none';
+                }
+            });
+            
+            // Location search
+            locationSearch.addEventListener('input', (e) => {
+                filterLocations(e.target.value);
+            });
+            
+            // Toggle switches
+            document.getElementById('killSwitch').addEventListener('change', function() {
+                showNotification(`Kill Switch ${this.checked ? 'enabled' : 'disabled'}`);
+            });
+            
+            document.getElementById('autoProtect').addEventListener('change', function() {
+                showNotification(`Auto-Protect ${this.checked ? 'enabled' : 'disabled'}`);
+            });
+            
+            document.getElementById('adBlocker').addEventListener('change', function() {
+                showNotification(`Ad Blocker ${this.checked ? 'enabled' : 'disabled'}`);
+            });
+        }
+
+        // Open locations modal
+        function openLocationsModal() {
+            locationsModal.style.display = 'flex';
+            renderAllLocations();
+            locationSearch.value = '';
+        }
+
+        // Render all locations
+        function renderAllLocations() {
+            locationList.innerHTML = '';
+            
+            appState.allLocations.forEach(location => {
+                const pingClass = location.ping < 50 ? 'ping-good' : 
+                                 location.ping < 150 ? 'ping-medium' : 'ping-bad';
+                
+                const locationItem = document.createElement('div');
+                locationItem.className = 'location-item';
+                locationItem.innerHTML = `
+                    <div style="font-size: 24px;">${location.flag}</div>
+                    <div style="flex-grow: 1;">
+                        <h4>${location.name}</h4>
+                    </div>
+                    <div class="server-ping ${pingClass}">${location.ping} ms</div>
+                `;
+                
+                locationItem.addEventListener('click', () => {
+                    // Check if location is in recommended servers
+                    const existingServer = appState.servers.find(s => s.id === location.id);
+                    if (!existingServer) {
+                        // Add to recommended servers if not already there
+                        appState.servers.push({
+                            id: location.id,
+                            name: location.name,
+                            code: location.code,
+                            flag: location.flag,
+                            ping: location.ping,
+                            users: Math.floor(Math.random() * 1000) + 100
+                        });
+                        renderServerList();
+                    }
+                    
+                    selectServer(location.id);
+                    locationsModal.style.display = 'none';
+                    showNotification(`Selected ${location.name} server`);
+                });
+                
+                locationList.appendChild(locationItem);
+            });
+        }
+
+        // Filter locations
+        function filterLocations(searchTerm) {
+            const filtered = appState.allLocations.filter(location => 
+                location.name.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            
+            locationList.innerHTML = '';
+            
+            filtered.forEach(location => {
+                const pingClass = location.ping < 50 ? 'ping-good' : 
+                                 location.ping < 150 ? 'ping-medium' : 'ping-bad';
+                
+                const locationItem = document.createElement('div');
+                locationItem.className = 'location-item';
+                locationItem.innerHTML = `
+                    <div style="font-size: 24px;">${location.flag}</div>
+                    <div style="flex-grow: 1;">
+                        <h4>${location.name}</h4>
+                    </div>
+                    <div class="server-ping ${pingClass}">${location.ping} ms</div>
+                `;
+                
+                locationItem.addEventListener('click', () => {
+                    selectServer(location.id);
+                    locationsModal.style.display = 'none';
+                });
+                
+                locationList.appendChild(locationItem);
+            });
+        }
+
+        // Generate random ping times (for demo purposes)
+        function generateRandomPings() {
+            setInterval(() => {
+                if (!appState.connected) return;
+                
+                // Slightly fluctuate ping times
+                appState.servers.forEach(server => {
+                    const change = Math.floor(Math.random() * 10) - 5; // -5 to +5
+                    server.ping = Math.max(10, server.ping + change);
+                });
+                
+                renderServerList();
+            }, 5000);
+        }
+
+        // Initialize the app when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
